@@ -1,3 +1,26 @@
+<!-- cover-section:start -->
+<p align="center"><img src="docs/cover.png" alt="لوحة مؤشرات من إكسل — Excel KPI Dashboard" width="100%"></p>
+
+## لوحة مؤشرات من إكسل — Excel KPI Dashboard
+
+يحوّل ملف Excel أو CSV إلى لوحة مؤشرات عربية RTL في ملف HTML واحد.
+
+### المشكلة
+أرقام مهمة مدفونة في ملف إكسل لا يقرأها أحد.
+
+### الحل
+إجمالي ومتوسط وأعلى وأدنى، تجميع حسب أي عمود، اتجاه شهري، رسوم أعمدة داخلية بلا مكتبات رسم.
+
+### أمثلة ومميزات
+- مبيعات حسب الفرع، اتجاه شهري، ملف واحد يُرسل ويُفتح في أي مكان.
+
+**التقنيات:** Python، HTML واحد، رسوم داخلية.
+
+> Turns an Excel/CSV file into an Arabic RTL KPI dashboard in a single HTML file: totals, averages, grouping by any column, monthly trend, built-in bar charts.
+
+---
+<!-- cover-section:end -->
+
 # لوحة مؤشرات من Excel — Excel KPI Dashboard
 
 حوّل ملف Excel أو CSV إلى لوحة مؤشرات عربية RTL في ملف HTML واحد:
