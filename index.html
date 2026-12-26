@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة مؤشرات من إكسل — نموذج حي</title>
+<meta name="description" content="حوّل بيانات مبيعاتك إلى مؤشرات عربية: إجمالي ومتوسط وتجميع حسب الفرع واتجاه شهري — نموذج تفاعلي ببيانات تجريبية.">
+<style>
+:root{--ink:#17352b;--muted:#5b7268;--line:#d8e6de;--bg:#f4f8f5;--card:#fff;--accent:#0e7a55;--accent2:#e8b23a;--soft:#e9f4ee}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#0b3d2c,#0e7a55);color:#fff;padding:28px 18px 22px}
+.wrap{max-width:980px;margin:auto;padding:0 16px}
+h1{margin:0 0 6px;font-size:clamp(22px,4vw,32px)}header p{margin:0;opacity:.92;line-height:1.7}
+main{padding:18px 0 34px}.grid{display:grid;gap:14px}
+@media(min-width:760px){.cols{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(11,61,44,.05)}
+.card h2{margin:0 0 10px;font-size:17px}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.7 ui-monospace,Consolas,monospace;direction:ltr;text-align:left}
+label{font-size:13px;color:var(--muted);display:block;margin:8px 0 4px}
+select,button{font:inherit;border-radius:10px;padding:9px 12px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+button{background:var(--accent);color:#fff;border-color:var(--accent);cursor:pointer;font-weight:700}
+button.ghost{background:#fff;color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
+.kpi{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.kpi b{display:block;font-size:24px;color:var(--accent)}.kpi span{font-size:13px;color:var(--muted)}
+.bar-row{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.track{background:var(--soft);border-radius:99px;height:16px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--accent),#19a06f);border-radius:99px}
+.fill.gold{background:linear-gradient(90deg,#c98f16,var(--accent2))}
+.num{text-align:left;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted);line-height:1.8}
+.err{color:#b3261e;font-size:14px;min-height:20px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 28px;line-height:1.9}
+a{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>لوحة مؤشرات من إكسل</h1>
+<p>أرقامك مدفونة في ملف لا يقرأه أحد؟ الصق بياناتك هنا وشاهدها تتحول فوراً إلى مؤشرات: إجمالي ومتوسط، مبيعات حسب الفرع، واتجاه شهري. البيانات الافتراضية نموذج تجريبي — عدّلها أو الصق بياناتك.</p>
+</div></header>
+<main class="wrap grid">
+<section class="card">
+<h2>١) بياناتك (CSV — الصف الأول عناوين الأعمدة)</h2>
+<textarea id="csv" spellcheck="false"></textarea>
+<div class="row">
+<div><label for="valueCol">عمود القيمة الرقمية</label><select id="valueCol"></select></div>
+<div><label for="groupCol">التجميع حسب</label><select id="groupCol"></select></div>
+<div><label for="dateCol">عمود التاريخ (للاتجاه الشهري)</label><select id="dateCol"></select></div>
+<button id="run" type="button">احسب المؤشرات</button>
+<button id="reset" type="button" class="ghost">إعادة البيانات التجريبية</button>
+</div>
+<p class="err" id="err"></p>
+<p class="note">في النسخة المسلمة لعميلك يقرأ النظام ملف Excel أو CSV مباشرة ويخرج تقرير HTML واحداً يُرسل ويُفتح في أي مكان، بحسابات عشرية دقيقة بلا أخطاء تقريب.</p>
+</section>
+<section class="kpis" aria-label="المؤشرات">
+<div class="kpi"><b id="kTotal">—</b><span>الإجمالي</span></div>
+<div class="kpi"><b id="kAvg">—</b><span>المتوسط</span></div>
+<div class="kpi"><b id="kMax">—</b><span>الأعلى</span></div>
+<div class="kpi"><b id="kCount">—</b><span>عدد الصفوف</span></div>
+</section>
+<div class="grid cols">
+<section class="card"><h2 id="groupTitle">٢) التجميع</h2><div id="groups"></div></section>
+<section class="card"><h2>٣) الاتجاه الشهري</h2><div id="months"></div></section>
+</div>
+</main>
+<footer>نموذج عرض تفاعلي ببيانات تجريبية — ليس تقرير عميل حقيقي.<br>
+تريد لوحة كهذه من ملف الإكسل الخاص بنشاطك؟ <a href="https://wa.me/967771796368?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%84%D9%88%D8%AD%D8%A9%20%D9%85%D8%A4%D8%B4%D8%B1%D8%A7%D8%AA%20%D9%85%D9%86%20%D9%85%D9%84%D9%81%20%D8%A5%D9%83%D8%B3%D9%84" rel="noopener">راسلني واتساب</a> · <a href="https://github.com/alrfide/excel-kpi-dashboard" rel="noopener">الكود على GitHub</a></footer>
+<script>
+"use strict";
+var SAMPLE=[
+"التاريخ,الفرع,المنتج,المبيعات",
+"2026-10-03,صنعاء,قهوة عربية,1450","2026-10-11,عدن,قهوة عربية,980","2026-10-19,تعز,بهارات,760",
+"2026-11-02,صنعاء,بهارات,1320","2026-11-14,عدن,عسل سدر,2100","2026-11-21,تعز,قهوة عربية,890",
+"2026-12-01,صنعاء,عسل سدر,2650","2026-12-09,عدن,بهارات,1140","2026-12-15,تعز,عسل سدر,1730",
+"2026-12-20,صنعاء,قهوة عربية,1980"].join("\n");
+var $=function(id){return document.getElementById(id)};
+function parseCSV(text){
+  var lines=text.trim().split(/\r?\n/).filter(function(l){return l.trim()});
+  if(lines.length<2)throw new Error("أدخل صف عناوين وصف بيانات واحداً على الأقل.");
+  var head=lines[0].split(",").map(function(s){return s.trim()});
+  var rows=lines.slice(1).map(function(l){
+    var cells=l.split(",").map(function(s){return s.trim()});
+    var o={};head.forEach(function(h,i){o[h]=cells[i]||""});return o;
+  });
+  return{head:head,rows:rows};
+}
+function num(v){
+  var s=String(v).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[,٬\s]/g,"");
+  var n=Number(s);return isFinite(n)?n:NaN;
+}
+function fmt(n){return n.toLocaleString("en-US",{maximumFractionDigits:2})}
+function fillSelect(sel,head,preferred){
+  var cur=sel.value;sel.innerHTML="";
+  head.forEach(function(h){var o=document.createElement("option");o.value=h;o.textContent=h;sel.appendChild(o)});
+  sel.value=head.indexOf(cur)>=0?cur:(head.indexOf(preferred)>=0?preferred:head[0]);
+}
+function bars(el,entries,gold){
+  el.innerHTML="";
+  if(!entries.length){el.innerHTML='<p class="note">لا بيانات صالحة لهذا العرض.</p>';return}
+  var max=Math.max.apply(null,entries.map(function(e){return e[1]}))||1;
+  entries.forEach(function(e){
+    var row=document.createElement("div");row.className="bar-row";
+    var name=document.createElement("span");name.textContent=e[0];
+    var track=document.createElement("div");track.className="track";
+    var fill=document.createElement("div");fill.className="fill"+(gold?" gold":"");
+    fill.style.width=Math.max(2,Math.round(e[1]/max*100))+"%";track.appendChild(fill);
+    var val=document.createElement("span");val.className="num";val.textContent=fmt(e[1]);
+    row.appendChild(name);row.appendChild(track);row.appendChild(val);el.appendChild(row);
+  });
+}
+function run(){
+  $("err").textContent="";
+  try{
+    var data=parseCSV($("csv").value);
+    fillSelect($("valueCol"),data.head,"المبيعات");
+    fillSelect($("groupCol"),data.head,"الفرع");
+    fillSelect($("dateCol"),data.head,"التاريخ");
+    var vc=$("valueCol").value,gc=$("groupCol").value,dc=$("dateCol").value;
+    var vals=[],groups={},months={};
+    data.rows.forEach(function(r){
+      var v=num(r[vc]);if(isNaN(v))return;vals.push(v);
+      var g=r[gc]||"—";groups[g]=(groups[g]||0)+v;
+      var m=String(r[dc]).slice(0,7);
+      if(/^\d{4}-\d{2}$/.test(m))months[m]=(months[m]||0)+v;
+    });
+    if(!vals.length)throw new Error("عمود القيمة المختار لا يحتوي أرقاماً صالحة.");
+    var total=vals.reduce(function(a,b){return a+b},0);
+    $("kTotal").textContent=fmt(total);
+    $("kAvg").textContent=fmt(total/vals.length);
+    $("kMax").textContent=fmt(Math.max.apply(null,vals));
+    $("kCount").textContent=fmt(vals.length);
+    $("groupTitle").textContent="٢) التجميع حسب «"+gc+"»";
+    bars($("groups"),Object.keys(groups).map(function(k){return[k,groups[k]]})
+      .sort(function(a,b){return b[1]-a[1]}),false);
+    bars($("months"),Object.keys(months).sort().map(function(k){return[k,months[k]]}),true);
+  }catch(e){$("err").textContent=e.message}
+}
+$("run").addEventListener("click",run);
+["valueCol","groupCol","dateCol"].forEach(function(id){$(id).addEventListener("change",run)});
+$("reset").addEventListener("click",function(){$("csv").value=SAMPLE;run()});
+$("csv").value=SAMPLE;run();
+</script>
+</body>
+</html>
